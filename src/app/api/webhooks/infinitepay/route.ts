@@ -3,6 +3,7 @@ import { z } from "zod";
 import { checkPayment } from "@/lib/infinitepay";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { recordPaidOrder } from "@/lib/orders";
+import { safeReceiptUrl } from "@/lib/receipt-url";
 
 /**
  * Webhook de pagamento da InfinitePay.
@@ -103,7 +104,11 @@ export async function POST(request: Request) {
       paidAmountInCents: payment.paid_amount,
       installments: payment.installments,
       captureMethod: payment.capture_method,
-      receiptUrl: notification.receipt_url,
+      // Único campo que vem do corpo da notificação, não da consulta: vira
+      // link no e-mail que a loja abre. Sem conferir o destino, quem forjasse
+      // um webhook de um pedido realmente pago mandaria a Elivânia para
+      // qualquer site com a cara de comprovante.
+      receiptUrl: safeReceiptUrl(notification.receipt_url) ?? undefined,
     });
 
     return NextResponse.json({ received: true, paid: true });

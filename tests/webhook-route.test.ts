@@ -2,6 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/webhooks/infinitepay/route";
 import { resetRateLimit } from "@/lib/rate-limit";
 
+// vi.mock é reordenado para o topo do módulo: a variável que a fábrica usa
+// precisa vir de vi.hoisted, senão o acesso cai antes de ela existir.
+const { recordPaidOrder } = vi.hoisted(() => ({ recordPaidOrder: vi.fn() }));
+
+vi.mock("@/lib/orders", () => ({ recordPaidOrder }));
+
 /**
  * O webhook da InfinitePay não é assinado: qualquer um que descubra a URL
  * pode postar "o pedido X foi pago". A garantia toda mora em consultar o
@@ -49,8 +55,42 @@ function post(body: unknown) {
 beforeEach(() => {
   vi.unstubAllGlobals();
   resetRateLimit();
+  recordPaidOrder.mockReset();
   process.env.INFINITEPAY_HANDLE = "loja-de-teste";
   ipSeq = (ipSeq + 10) % 200;
+});
+
+/** Argumentos com que o pedido foi registrado como pago. */
+function pedidoRegistrado() {
+  const chamada = recordPaidOrder.mock.calls[0];
+  if (!chamada) throw new Error("O pedido não chegou a ser registrado.");
+  return chamada[0] as { receiptUrl?: string };
+}
+
+describe("POST /api/webhooks/infinitepay — comprovante", () => {
+  // O receipt_url é o único campo que vem do corpo da notificação, e não da
+  // consulta à InfinitePay. Ele vira link no e-mail que a loja abre: sem
+  // conferir o destino, quem forjasse um webhook de um pedido realmente pago
+  // mandaria a Elivânia para qualquer site com a cara de comprovante.
+  it.each([
+    ["domínio de fora", "https://site-do-golpe.example.com/comprovante"],
+    ["sufixo que imita o domínio", "https://infinitepay.io.site-do-golpe.com/1"],
+    ["http em vez de https", "http://comprovante.infinitepay.io/1"],
+  ])("descarta comprovante com %s", async (_caso, receiptUrl) => {
+    mockPaymentCheck({ success: true, paid: true });
+    await post({ ...NOTIFICACAO, receipt_url: receiptUrl });
+
+    expect(pedidoRegistrado().receiptUrl).toBeUndefined();
+  });
+
+  it("mantém comprovante legítimo da InfinitePay", async () => {
+    mockPaymentCheck({ success: true, paid: true });
+    await post(NOTIFICACAO);
+
+    expect(pedidoRegistrado().receiptUrl).toBe(
+      "https://comprovante.infinitepay.io/1",
+    );
+  });
 });
 
 describe("POST /api/webhooks/infinitepay", () => {

@@ -27,6 +27,7 @@ export default function Home() {
         <span>•</span>
         <span>🚚 FRETE GRÁTIS ACIMA DE R$ 299</span>
       </div>
+      <div className={s.promoDrips} aria-hidden="true" />
 
       <main>
         <section className={s.hero}>
@@ -41,6 +42,12 @@ export default function Home() {
                 className={s.heroImage}
               />
             </div>
+            {hasStoreDiscount && (
+              <p className={s.heroSale}>
+                <span className={s.heroSalePercent}>{discountLabel}</span>
+                <span className={s.heroSaleNote}>em toda a loja</span>
+              </p>
+            )}
             <p className={s.heroSub}>Seja leal a você mesma!</p>
           </div>
         </section>

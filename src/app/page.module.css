@@ -24,6 +24,29 @@
   display: none;
 }
 
+/* A faixa "derrete" sobre a página, como as letras do logo. Fica fora da
+   .promo porque ela rola de lado, e o que passasse da borda dela seria
+   cortado. Altura zero: as gotas cobrem o começo da foto sem empurrar nada. */
+.promoDrips {
+  position: relative;
+  z-index: var(--z-promo);
+  height: 0;
+}
+
+.promoDrips::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 34px;
+  background: var(--pink);
+  /* 204×34 mantém a proporção do ladrilho (240×40): gota redonda, não oval. */
+  -webkit-mask: url("/img/drips.svg") repeat-x 0 0 / 204px 34px;
+  mask: url("/img/drips.svg") repeat-x 0 0 / 204px 34px;
+  pointer-events: none;
+}
+
 /* Pílula invertida para a promoção se destacar das outras mensagens. A
    margem negativa devolve o respiro extra: a faixa não fica mais alta. */
 .promoHighlight {
@@ -79,6 +102,52 @@
   opacity: 0.45;
   -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+}
+
+/* Selo da promoção na abertura: o rosa da marca derretendo por baixo, como
+   as letras do logo. Sobe um pouco sobre o fim da foto, que já some no
+   escuro, para não empurrar o slogan para longe. */
+.heroSale {
+  position: relative;
+  z-index: var(--z-content);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: calc(-1 * var(--space-16)) 0 var(--space-10);
+  padding: var(--space-3) var(--space-6) var(--space-2);
+  background: var(--pink);
+  color: var(--on-pink);
+  border-radius: var(--radius-xl);
+  /* filter, e não box-shadow, para o brilho alcançar as gotas também. */
+  filter: drop-shadow(var(--glow));
+  line-height: 1;
+}
+
+.heroSale::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2px);
+  right: var(--space-2);
+  left: var(--space-2);
+  height: 30px;
+  background: var(--pink);
+  -webkit-mask: url("/img/drips.svg") repeat-x 50% 0 / 180px 30px;
+  mask: url("/img/drips.svg") repeat-x 50% 0 / 180px 30px;
+  pointer-events: none;
+}
+
+.heroSalePercent {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 9vw, 64px);
+}
+
+.heroSaleNote {
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .heroSub {
@@ -162,6 +231,23 @@
 
   .heroImage {
     object-position: center 15%;
+  }
+
+  .heroSale {
+    margin: calc(-1 * var(--space-10)) 0 var(--space-6);
+    padding: var(--space-2) var(--space-5) var(--space-2);
+  }
+
+  .heroSale::after {
+    height: 24px;
+    -webkit-mask-size: 144px 24px;
+    mask-size: 144px 24px;
+  }
+
+  .promoDrips::before {
+    height: 26px;
+    -webkit-mask-size: 156px 26px;
+    mask-size: 156px 26px;
   }
 
   .heroSub {

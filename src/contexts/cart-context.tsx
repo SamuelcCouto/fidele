@@ -14,6 +14,7 @@ import {
   updateCart,
 } from "@/lib/cart-storage";
 import { formatPrice } from "@/lib/format-price";
+import { salePriceInCents } from "@/lib/pricing";
 import type { CartItem } from "@/types/cart";
 import type { Size } from "@/types/product";
 
@@ -28,8 +29,11 @@ interface CartContextValue {
     amount: number,
   ) => void;
   cartCount: number;
+  /** Já com o desconto da loja — é o que a cliente paga. */
   cartTotalInCents: number;
   cartTotal: string;
+  /** Diferença entre o preço cheio e o total. Zero sem promoção. */
+  cartSavingsInCents: number;
   isCartOpen: boolean;
   setIsCartOpen: (isOpen: boolean) => void;
 }
@@ -98,8 +102,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
-  const cartTotalInCents = cart.reduce(
+  // O item guarda o preço cheio do catálogo e o desconto é aplicado aqui, na
+  // hora de somar. Assim um carrinho salvo antes da promoção também mostra o
+  // valor certo, e encerrar a promoção não deixa preço velho para trás.
+  const fullTotalInCents = cart.reduce(
     (total, item) => total + item.priceInCents * item.quantity,
+    0,
+  );
+
+  const cartTotalInCents = cart.reduce(
+    (total, item) => total + salePriceInCents(item.priceInCents) * item.quantity,
     0,
   );
 
@@ -113,6 +125,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         cartCount,
         cartTotalInCents,
         cartTotal: formatPrice(cartTotalInCents),
+        cartSavingsInCents: fullTotalInCents - cartTotalInCents,
         isCartOpen,
         setIsCartOpen,
       }}

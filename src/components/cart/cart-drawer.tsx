@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/cart-context";
 import { cn } from "@/lib/cn";
+import { formatPrice } from "@/lib/format-price";
+import { discountLabel } from "@/lib/pricing";
 import type { CheckoutRequest, CheckoutResponse, CustomerInput } from "@/types/checkout";
 import type { DeliveryCheckResponse } from "@/types/delivery";
 import { CartLineItem } from "./cart-line-item";
@@ -12,7 +14,14 @@ import { canCheckout, DeliveryCheck } from "./delivery-check";
 import s from "./cart-drawer.module.css";
 
 export function CartDrawer() {
-  const { cart, cartTotal, cartCount, isCartOpen, setIsCartOpen } = useCart();
+  const {
+    cart,
+    cartTotal,
+    cartCount,
+    cartSavingsInCents,
+    isCartOpen,
+    setIsCartOpen,
+  } = useCart();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [delivery, setDelivery] = useState<DeliveryCheckResponse | null>(null);
@@ -123,9 +132,20 @@ export function CartDrawer() {
             <CustomerDetails onChange={setCustomer} />
           )}
 
-          <div className={s.total}>
-            <span>Total:</span>
-            <span>{cartTotal}</span>
+          <div className={s.summary}>
+            <div className={s.total}>
+              <span>Total:</span>
+              <span>{cartTotal}</span>
+            </div>
+
+            {/* Reforça a promoção no momento de decidir, com o valor real
+                que ela está deixando de pagar. */}
+            {cartSavingsInCents > 0 && (
+              <p className={s.savings}>
+                Você economiza {formatPrice(cartSavingsInCents)} com os{" "}
+                {discountLabel}
+              </p>
+            )}
           </div>
 
           {error && (

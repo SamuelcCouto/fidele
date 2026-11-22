@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ProductGrid } from "@/components/product/product-grid";
 import { SectionTitle } from "@/components/ui/section-title";
 import { catalogItems } from "@/lib/catalog";
+import { discountLabel, hasStoreDiscount } from "@/lib/pricing";
 import s from "./page.module.css";
 
 export default function Home() {
@@ -12,6 +13,16 @@ export default function Home() {
   return (
     <>
       <div className={s.promo}>
+        {/* Primeira da faixa: é a primeira coisa lida na loja, e no celular
+            é a única que aparece sem rolar a faixa para o lado. */}
+        {hasStoreDiscount && (
+          <>
+            <span className={s.promoHighlight}>
+              🏷️ {discountLabel} em toda a loja
+            </span>
+            <span>•</span>
+          </>
+        )}
         <span>💳 3x SEM JUROS NO CARTÃO</span>
         <span>•</span>
         <span>🚚 FRETE GRÁTIS ACIMA DE R$ 299</span>

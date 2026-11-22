@@ -1,0 +1,28 @@
+/* Lado a lado quando cabe, um embaixo do outro quando não: o card da vitrine
+   no celular tem menos de 170px de largura. */
+.price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5em;
+}
+
+/* Menor e apagado, para o olho ir direto ao preço que vale. Herda o resto
+   (fonte, cor do valor novo) de onde o preço está. */
+.original {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

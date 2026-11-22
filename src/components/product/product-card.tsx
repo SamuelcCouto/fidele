@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { DiscountTag } from "@/components/ui/discount-tag";
+import { Price } from "@/components/ui/price";
 import type { CatalogItem } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format-price";
 import s from "./product-card.module.css";
 
 export function ProductCard({ item }: { item: CatalogItem }) {
@@ -15,11 +16,14 @@ export function ProductCard({ item }: { item: CatalogItem }) {
           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 240px"
           className={s.thumbImage}
         />
+        <DiscountTag className={s.badge} />
       </Link>
 
       <div className={s.info}>
         <p className={s.name}>{item.title}</p>
-        <p className={s.price}>{formatPrice(item.product.priceInCents)}</p>
+        <p className={s.price}>
+          <Price cents={item.product.priceInCents} />
+        </p>
         <Link href={item.href} className={s.buy}>
           Comprar
         </Link>

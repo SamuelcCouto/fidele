@@ -81,12 +81,22 @@
   background: rgba(0, 0, 0, 0.2);
 }
 
+.summary {
+  margin-bottom: var(--space-5);
+}
+
 .total {
   display: flex;
   justify-content: space-between;
-  margin-bottom: var(--space-5);
   font-size: 1.2rem;
   font-weight: bold;
+}
+
+.savings {
+  margin: var(--space-1) 0 0;
+  color: var(--pink-soft);
+  font-size: 0.85rem;
+  text-align: right;
 }
 
 .error {

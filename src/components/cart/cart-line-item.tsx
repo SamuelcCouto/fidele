@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { Price } from "@/components/ui/price";
 import { useCart } from "@/contexts/cart-context";
-import { formatPrice } from "@/lib/format-price";
 import type { CartItem } from "@/types/cart";
 import s from "./cart-line-item.module.css";
 
@@ -48,7 +48,7 @@ export function CartLineItem({ item }: { item: CartItem }) {
         </div>
 
         <span className={s.price}>
-          {formatPrice(item.priceInCents * item.quantity)}
+          <Price cents={item.priceInCents} quantity={item.quantity} />
         </span>
 
         <button

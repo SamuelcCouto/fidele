@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Price } from "@/components/ui/price";
 import { cn } from "@/lib/cn";
 import { searchCatalog } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format-price";
 import s from "./search-bar.module.css";
 
 interface SearchBarProps {
@@ -103,7 +103,7 @@ export function SearchBar({ variant = "desktop", onNavigate }: SearchBarProps) {
               <span className={s.resultInfo}>
                 <span className={s.resultName}>{item.title}</span>
                 <span className={s.resultPrice}>
-                  {formatPrice(item.product.priceInCents)}
+                  <Price cents={item.product.priceInCents} />
                 </span>
               </span>
             </button>

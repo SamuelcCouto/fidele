@@ -16,6 +16,14 @@
   object-fit: cover;
 }
 
+/* Sobre a foto, no canto: não empurra nada do card. */
+.badge {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+}
+
 .info {
   display: flex;
   flex-direction: column;

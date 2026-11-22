@@ -30,7 +30,7 @@ export const productsData: Record<string, Product> = {
       {
         name: "Branco",
         images: img("regata", 2, 1, 3, 4, 5, 6, 7),
-        soldOut: ["P"],
+        soldOut: ["P", "M"],
       },
     ],
   },
@@ -61,7 +61,13 @@ export const productsData: Record<string, Product> = {
     ],
     sizes: ["M", "G", "GG"],
     // despertar6 saiu a pedido da cliente: sem substituição, só remoção.
-    colors: [{ name: "Branco", images: img("despertar", 2, 3, 5, 1, 4, 7) }],
+    colors: [
+      {
+        name: "Branco",
+        images: img("despertar", 2, 3, 5, 1, 4, 7),
+        soldOut: ["M"],
+      },
+    ],
   },
   marco: {
     id: "marco",
@@ -72,8 +78,16 @@ export const productsData: Record<string, Product> = {
     ],
     sizes: ["P", "M", "G"],
     colors: [
-      { name: "Cinza", images: img("marco", 2, 3, 4, 6, 11, 1, 7, 8) },
-      { name: "Branco", images: img("marco", 13, 5, 12, 14, 9, 10) },
+      {
+        name: "Cinza",
+        images: img("marco", 2, 3, 4, 6, 11, 1, 7, 8),
+        soldOut: ["P", "G"],
+      },
+      {
+        name: "Branco",
+        images: img("marco", 13, 5, 12, 14, 9, 10),
+        soldOut: ["P"],
+      },
     ],
   },
   essencia: {
@@ -88,12 +102,24 @@ export const productsData: Record<string, Product> = {
     colors: [
       // essencia9 e essencia17 ficaram de fora: são fotos de grupo com mais de
       // uma cor, não dá para atribuir a nenhuma.
-      { name: "Branco", images: img("essencia", 14, 19, 16, 15, 18) },
-      { name: "Preto", images: img("essencia", 12, 13, 11, 1, 8, 10) },
+      {
+        name: "Branco",
+        images: img("essencia", 14, 19, 16, 15, 18),
+        soldOut: ["P"],
+      },
+      {
+        name: "Preto",
+        images: img("essencia", 12, 13, 11, 1, 8, 10),
+        soldOut: ["P", "M", "GG"],
+      },
       // A capa tem de ser a peça pela frente, igual às outras cores — a 3 é
       // a peça pelo avesso (regressão apontada pela cliente).
       // essencia6 saiu (foto de grupo, qualidade ruim); a 20 entrou no lugar.
-      { name: "Bege", images: img("essencia", 2, 4, 3, 5, 7, 20) },
+      {
+        name: "Bege",
+        images: img("essencia", 2, 4, 3, 5, 7, 20),
+        soldOut: ["P"],
+      },
     ],
   },
   eva: {
@@ -106,11 +132,11 @@ export const productsData: Record<string, Product> = {
     sizes: ["P", "M", "G", "GG"],
     colors: [
       // eva1 ficou de fora: duas modelos com cores diferentes na mesma foto.
-      { name: "Preto", images: img("eva", 7, 8, 2) },
-      { name: "Cinza", images: img("eva", 4, 5, 6, 3) },
+      { name: "Preto", images: img("eva", 7, 8, 2), soldOut: ["P"] },
+      { name: "Cinza", images: img("eva", 4, 5, 6, 3), soldOut: ["P"] },
       // eva10 traz o bordado FL FIDÈLE; eva9 é o lado liso.
-      { name: "Bege", images: img("eva", 10, 9, 13) },
-      { name: "Terracota", images: img("eva", 11, 12, 14) },
+      { name: "Bege", images: img("eva", 10, 9, 13), soldOut: ["P"] },
+      { name: "Terracota", images: img("eva", 11, 12, 14), soldOut: ["P"] },
     ],
   },
   ciclo: {
@@ -123,6 +149,12 @@ export const productsData: Record<string, Product> = {
     sizes: ["M", "G", "GG"],
     // Bege e terracota saíram da vitrine até existirem fotos delas: três cards
     // com a mesma imagem marrom pareciam defeito e induziam o cliente a erro.
-    colors: [{ name: "Marrom", images: img("ciclo", 2, 3, 5, 4, 1, 6, 7, 8) }],
+    colors: [
+      {
+        name: "Marrom",
+        images: img("ciclo", 2, 3, 5, 4, 1, 6, 7, 8),
+        soldOut: ["M"],
+      },
+    ],
   },
 };

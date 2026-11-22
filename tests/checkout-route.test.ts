@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/checkout/route";
+import { STORE_DISCOUNT_PERCENT } from "@/config/promo";
+import { salePriceInCents } from "@/lib/pricing";
 import { resetRateLimit } from "@/lib/rate-limit";
 
 const LINK = "https://checkout.infinitepay.io/loja?lenc=abc";
@@ -76,8 +78,9 @@ const CLIENTE_VALIDO = {
   number: "123",
 };
 
+// Marco Branco M: o P esgotou (pedido da cliente em 2026-11-22).
 const PEDIDO_VALIDO = {
-  items: [{ id: "marco", size: "P", color: "Branco", quantity: 2 }],
+  items: [{ id: "marco", size: "M", color: "Branco", quantity: 2 }],
   cep: "74473813",
   customer: CLIENTE_VALIDO,
 };
@@ -129,11 +132,25 @@ describe("POST /api/checkout — caminho feliz", () => {
     expect(corpoEnviado(fetchMock).items).toEqual([
       {
         quantity: 2,
-        price: 11500,
-        description: "Camisa Marco 23 — Branco — Tam P",
+        price: salePriceInCents(11500),
+        description: "Camisa Marco 23 — Branco — Tam M",
       },
     ]);
   });
+
+  // A vitrine anuncia o preço com desconto; cobrar o cheio seria anunciar um
+  // preço e cobrar outro. O valor fica fixo aqui para o teste não concordar
+  // com um erro de cálculo só porque usa a mesma função.
+  it.runIf(STORE_DISCOUNT_PERCENT === 23)(
+    "cobra o preço com os 23% OFF, o mesmo que a vitrine anuncia",
+    async () => {
+      const fetchMock = mockRede();
+      await post(PEDIDO_VALIDO);
+
+      // Camisa Marco 23: R$ 115,00 cheio, R$ 88,55 com desconto.
+      expect(corpoEnviado(fetchMock).items[0].price).toBe(8855);
+    },
+  );
 
   it("não anuncia webhook quando a loja não é publicamente alcançável", async () => {
     const fetchMock = mockRede();
@@ -150,7 +167,7 @@ describe("POST /api/checkout — adulteração", () => {
       items: [
         {
           id: "marco",
-          size: "P",
+          size: "M",
           color: "Branco",
           quantity: 1,
           price: 1,
@@ -161,7 +178,9 @@ describe("POST /api/checkout — adulteração", () => {
       customer: CLIENTE_VALIDO,
     });
 
-    expect(corpoEnviado(fetchMock).items[0].price).toBe(11500);
+    expect(corpoEnviado(fetchMock).items[0].price).toBe(
+      salePriceInCents(11500),
+    );
   });
 
   it.each([
@@ -259,7 +278,7 @@ describe("POST /api/checkout — esgotado", () => {
     const fetchMock = mockRede();
     const response = await post({
       items: [
-        { id: "marco", size: "P", color: "Branco", quantity: 1 },
+        { id: "marco", size: "M", color: "Branco", quantity: 1 },
         { id: "polo", size: "M", color: "Rosa", quantity: 1 },
       ],
       cep: "74473813",
@@ -273,7 +292,7 @@ describe("POST /api/checkout — esgotado", () => {
   it("aceita tamanho disponível do mesmo produto", async () => {
     mockRede();
     const response = await post({
-      items: [{ id: "regata", size: "M", color: "Branco", quantity: 1 }],
+      items: [{ id: "regata", size: "G", color: "Branco", quantity: 1 }],
       cep: "74473813",
       customer: CLIENTE_VALIDO,
     });

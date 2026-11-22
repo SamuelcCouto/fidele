@@ -9,6 +9,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { rejectCrossSiteRequest } from "@/lib/request-guard";
 import { formatPrice } from "@/lib/format-price";
 import { isValidPhone, phoneDigits } from "@/lib/phone";
+import { salePriceInCents } from "@/lib/pricing";
 import {
   createPaymentLink,
   InfinitePayError,
@@ -136,12 +137,18 @@ export async function POST(request: Request) {
       );
     }
 
+    // O preço vem SEMPRE do catálogo. Se viesse do corpo da requisição,
+    // bastaria editar o localStorage para comprar qualquer peça por R$ 0,01.
+    // É o preço com o desconto da loja (src/config/promo.ts), arredondado por
+    // unidade como o carrinho arredonda: o valor cobrado bate centavo por
+    // centavo com o anunciado. Anunciar um e cobrar outro é propaganda
+    // enganosa.
+    const unitPriceInCents = salePriceInCents(product.priceInCents);
+
     items.push({
       quantity: item.quantity,
-      // O preço vem SEMPRE do catálogo. Se viesse do corpo da requisição,
-      // bastaria editar o localStorage para comprar qualquer peça por R$ 0,01.
       // A InfinitePay também trabalha em centavos, então não há conversão.
-      price: product.priceInCents,
+      price: unitPriceInCents,
       // `description` é o único campo livre do item: é por ele que a cor e o
       // tamanho chegam até quem vai separar a peça.
       description: `${product.name} — ${color.name} — Tam ${item.size}`,
@@ -152,7 +159,7 @@ export async function POST(request: Request) {
       color: color.name,
       size: item.size,
       quantity: item.quantity,
-      priceInCents: product.priceInCents,
+      priceInCents: unitPriceInCents,
     });
   }
 

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { DiscountTag } from "@/components/ui/discount-tag";
 import { Price } from "@/components/ui/price";
 import type { CatalogItem } from "@/lib/catalog";
+import { cn } from "@/lib/cn";
+import { hasStoreDiscount } from "@/lib/pricing";
 import s from "./product-card.module.css";
 
 export function ProductCard({ item }: { item: CatalogItem }) {
@@ -21,7 +23,7 @@ export function ProductCard({ item }: { item: CatalogItem }) {
 
       <div className={s.info}>
         <p className={s.name}>{item.title}</p>
-        <p className={s.price}>
+        <p className={cn(s.price, hasStoreDiscount && s.onSale)}>
           <Price cents={item.product.priceInCents} />
         </p>
         <Link href={item.href} className={s.buy}>

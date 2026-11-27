@@ -6,8 +6,9 @@ import { SelectedColorProvider } from "@/components/product/selected-color";
 import { DiscountTag } from "@/components/ui/discount-tag";
 import { Price } from "@/components/ui/price";
 import { catalogSlugs, resolveSlug, toCatalogItem } from "@/lib/catalog";
+import { cn } from "@/lib/cn";
 import { formatInstallments } from "@/lib/format-price";
-import { salePriceInCents } from "@/lib/pricing";
+import { hasStoreDiscount, salePriceInCents } from "@/lib/pricing";
 import s from "./page.module.css";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -58,7 +59,7 @@ export default async function ProductPage({ params }: Params) {
 
             <div className={s.info}>
               <h1 className={s.title}>{product.name}</h1>
-              <p className={s.price}>
+              <p className={cn(s.price, hasStoreDiscount && s.withTag)}>
                 <Price cents={product.priceInCents} />
                 <DiscountTag />
               </p>

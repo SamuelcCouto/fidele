@@ -41,12 +41,16 @@
 
 .price {
   margin: 0 0 var(--space-4);
-  /* O valor com desconto em rosa, como na página do produto; o cheio, riscado,
-     continua apagado (componente Price). */
-  color: var(--pink-soft);
+  color: var(--cream);
   font-family: var(--font-mono);
   font-size: 15px;
   font-weight: 800;
+}
+
+/* Com promoção: o valor com desconto em rosa, como na página do produto; o
+   cheio, riscado, continua apagado (componente Price). */
+.onSale {
+  color: var(--pink-soft);
 }
 
 .buy {

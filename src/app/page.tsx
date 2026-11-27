@@ -27,7 +27,8 @@ export default function Home() {
         <span>•</span>
         <span>🚚 FRETE GRÁTIS ACIMA DE R$ 299</span>
       </div>
-      <div className={s.promoDrips} aria-hidden="true" />
+      {/* As gotas são da promoção: sem ela, a faixa volta a ser reta. */}
+      {hasStoreDiscount && <div className={s.promoDrips} aria-hidden="true" />}
 
       <main>
         <section className={s.hero}>

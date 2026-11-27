@@ -6,7 +6,7 @@ total_tokens: 64163
 
 # Mapa do Codebase — FIDÈLE
 
-> Gerado pelo Cartographer em 2026-09-23 e atualizado em 2026-11-22 (desconto da loja, tamanhos esgotados, cobrança com desconto, comprovante do webhook). Contagens de arquivo e token excluem este próprio mapa. A contagem de testes vem da execução de `npx vitest run`, não de estimativa.
+> Gerado pelo Cartographer em 2026-09-23 e atualizado em 2026-11-22 (desconto da loja, tamanhos esgotados, cobrança com desconto, comprovante do webhook) e em 2026-11-27 (fim da promoção de 23%). Contagens de arquivo e token excluem este próprio mapa. A contagem de testes vem da execução de `npx vitest run`, não de estimativa.
 
 Loja online de streetwear feminino, em produção em `fideleoficial.com.br`. Next.js 16.3.4 (App Router, Turbopack), React 19, TypeScript strict, CSS Modules, hospedada na Vercel. Pagamento pela InfinitePay, entrega só em Goiânia, Aparecida de Goiânia e Trindade.
 
@@ -107,20 +107,20 @@ public/img/                   Fotos do catálogo (padrão: {produto}{n}.jpg) + d
 | `src/lib/catalog.ts` | `getProduct`, `resolveSlug`, `catalogItems`, `catalogSlugs`, `searchCatalog`. Única implementação de "produto+cor vira card, URL e resultado de busca". |
 | `src/lib/slugify.ts` | NFD + remoção de diacríticos. Slug nunca é escrito à mão — é derivado do nome. |
 | `src/lib/format-price.ts` | Centavos → BRL; parcela arredondada para baixo, sobra na última. |
-| `src/config/promo.ts` | `STORE_DISCOUNT_PERCENT`: o único lugar do desconto. `0` desliga preço riscado, selos, faixa e cobrança com desconto de uma vez. |
-| `src/lib/pricing.ts` | `salePriceInCents` (arredonda por unidade), `hasStoreDiscount`, `discountLabel` ("23% OFF"). Usado pela vitrine, pelo carrinho e pelo checkout. |
+| `src/config/promo.ts` | `STORE_DISCOUNT_PERCENT`: o único lugar do desconto. `0` desliga preço riscado, selos, gotas, faixa e cobrança com desconto de uma vez. **Hoje é 0**: os 23% valeram de 2026-11-22 a 2026-11-27. |
+| `src/lib/pricing.ts` | `salePriceInCents` (arredonda por unidade), `hasStoreDiscount`, `discountLabel` (ex.: "23% OFF"). Usado pela vitrine, pelo carrinho e pelo checkout. |
 
-**Catálogo atual** (verificado item a item; a coluna do desconto é derivada, não fica no catálogo):
+**Catálogo atual** (verificado item a item; sem promoção, o preço da tabela é o cobrado):
 
-| id | Nome | Preço cheio | Com 23% OFF | Cores |
-|---|---|---|---|---|
-| `regata` | Regata Orvalho | R$ 130,00 | R$ 100,10 | Branco |
-| `polo` | Polo Florescer | R$ 155,00 | R$ 119,35 | Rosa |
-| `despertar` | Regata Despertar | R$ 115,00 | R$ 88,55 | Branco |
-| `marco` | Camisa Marco 23 | R$ 115,00 | R$ 88,55 | Cinza, Branco |
-| `essencia` | Camisa Essência | R$ 115,00 | R$ 88,55 | Branco, Preto, Bege |
-| `eva` | Regata Eva | R$ 100,00 | R$ 77,00 | Preto, Cinza, Bege, Terracota |
-| `ciclo` | Regata Ciclo | R$ 100,00 | R$ 77,00 | Marrom |
+| id | Nome | Preço | Cores |
+|---|---|---|---|
+| `regata` | Regata Orvalho | R$ 130,00 | Branco |
+| `polo` | Polo Florescer | R$ 155,00 | Rosa |
+| `despertar` | Regata Despertar | R$ 115,00 | Branco |
+| `marco` | Camisa Marco 23 | R$ 115,00 | Cinza, Branco |
+| `essencia` | Camisa Essência | R$ 115,00 | Branco, Preto, Bege |
+| `eva` | Regata Eva | R$ 100,00 | Preto, Cinza, Bege, Terracota |
+| `ciclo` | Regata Ciclo | R$ 100,00 | Marrom |
 
 **Modelo de dados**: o preço mora no **produto** (todas as cores custam igual); o estoque mora na **cor** (`ProductColor.soldOut?: Size[]`), porque acaba por cor — a Marco 23 perdeu o G cinza e manteve o G branco. `soldOut` é lista editada à mão: não desconta em venda nem repõe sozinha. O desconto não mora no catálogo: `priceInCents` é sempre o preço cheio, e o desconto é aplicado na hora de exibir e de cobrar.
 
@@ -189,7 +189,7 @@ Toda a cadeia é *best-effort* por decisão: Redis fora do ar, Resend fora do ar
 | `src/lib/cart-storage.ts` | localStorage como fonte da verdade + `useSyncExternalStore`. |
 | `src/components/cart/cart-drawer.tsx` | Gaveta: itens → CEP → dados → total com "você economiza" → botão. |
 | `src/components/ui/price.tsx` | Preço cheio riscado + preço com desconto (texto "De/por" só para leitor de tela). Sem desconto, mostra só o preço. Usado em card, produto, carrinho e busca. |
-| `src/components/ui/discount-tag.tsx` | Selo rosa "23% OFF" com gotas (máscara `public/img/drips-tag.svg`). Some sozinho com o desconto em 0. |
+| `src/components/ui/discount-tag.tsx` | Selo rosa com o percentual (ex.: "23% OFF") e gotas (máscara `public/img/drips-tag.svg`). Some sozinho com o desconto em 0. |
 | `src/components/cart/delivery-check.tsx` | Consulta ao completar 8 dígitos; exporta o type guard `canCheckout`. |
 | `src/components/cart/customer-details.tsx` | Nome, WhatsApp, rua, número, complemento. Emite objeto válido ou `null`. |
 | `src/components/product/add-to-cart.tsx` | Seletor de cor/tamanho, estado de esgotado, modal de confirmação. |
@@ -217,7 +217,7 @@ Camadas: `--z-base` 1 < `--z-background` 2 < `--z-content` 10 < `--z-promo` 40 <
 
 Breakpoints **não** são tokens — `var()` não funciona dentro de `@media`, então `768px` e `1024px` aparecem literalmente nos módulos CSS. `--bp-mobile`/`--bp-tablet` existem só como comentário documental.
 
-**Gotas da promoção**: o rosa "derretendo" da faixa do topo, do selo da abertura e do `DiscountTag` é um `::before`/`::after` com `background: var(--pink)` recortado por `mask: url("/img/drips*.svg")`. A cor continua vindo do token, e o SVG é só o formato. A faixa usa um `div` irmão (`.promoDrips`, altura zero) porque a própria faixa rola de lado e cortaria o que passasse da borda.
+**Gotas da promoção** (só existem com desconto ativo): o rosa "derretendo" da faixa do topo, do selo da abertura e do `DiscountTag` é um `::before`/`::after` com `background: var(--pink)` recortado por `mask: url("/img/drips*.svg")`. A cor continua vindo do token, e o SVG é só o formato. A faixa usa um `div` irmão (`.promoDrips`, altura zero) porque a própria faixa rola de lado e cortaria o que passasse da borda. Também dependem do desconto o preço dos cards em rosa (`.onSale`; sem promoção, creme) e a margem que reserva espaço às gotas do selo na página do produto (`.withTag`).
 
 ## Fluxos de dados
 
@@ -245,7 +245,7 @@ sequenceDiagram
     Note over K: CSRF → rate limit → zod →<br/>catálogo → esgotado → CEP
     K->>V: reconsulta (a decisão que vale)
     K->>R: savePendingOrder (best-effort)
-    K->>I: POST /links (preço do catálogo com desconto)
+    K->>I: POST /links (preço do catálogo, com o desconto se houver)
     I-->>K: url do checkout
     K-->>D: {checkoutUrl, orderNsu}
     D->>C: redireciona para a InfinitePay
@@ -350,7 +350,7 @@ O webhook devolve **400 apenas quando a própria consulta à InfinitePay falha**
 
 ## Suíte de testes
 
-**190 testes em 16 arquivos**, confirmados por execução de `npx vitest run` (não por estimativa). Ambiente `node`, sem jsdom.
+**190 testes em 16 arquivos**, confirmados por execução de `npx vitest run` (não por estimativa). Ambiente `node`, sem jsdom. Sem a promoção de 23%, 6 deles ficam pulados: são os que fixam os valores com desconto (`it.runIf`).
 
 A rede é isolada por substituição total do `fetch` global (`vi.stubGlobal`), revertida com `vi.unstubAllGlobals()` entre casos. **Nenhum teste cria cobrança real**, com três camadas de garantia:
 
